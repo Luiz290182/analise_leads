@@ -152,4 +152,80 @@ faixa-etaria-leads/
 
 Luiz Armando dos Anjos | [GitHub](https://github.com/Luiz290182) | [LinkedIn](https://www.linkedin.com/in/luiz-armando-9692011b7/)
 
+# Faixa Salarial dos Leads e Perfil dos Veículos Visitados (SQL)
+
+Três análises em SQL (PostgreSQL) sobre uma base de leads e visitas de um funil de vendas: a renda dos leads e a classificação e a idade dos veículos visitados.
+
+> **Projeto de estudo**, feito a partir de um curso de SQL. Os dados são de um banco de exercícios de uma concessionária de veículos, e não de uma empresa real. As tabelas do banco não estão incluídas neste repositório.
+
+## Perguntas respondidas
+
+1. Qual a distribuição da renda dos leads por faixa salarial?
+2. Os veículos visitados são, em sua maioria, novos ou seminovos?
+3. Qual a idade dos veículos mais visitados?
+
+## Análises
+
+### 1. Faixa salarial dos leads
+
+Agrupa os leads em faixas de renda (0-5000, 5000-10000, 10000-15000, 15000-20000 e 20000+) e calcula a participação de cada uma. Usa `CASE` para classificar, uma subconsulta com o total de clientes para calcular a proporção e uma coluna auxiliar (`ordem`) para manter as faixas na sequência certa.
+
+Arquivo: [`sql/faixa_salarial.sql`](sql/faixa_salarial.sql)
+
+![Leads por faixa salarial](docs/grafico_faixa_salarial.png)
+
+### 2. Classificação dos veículos visitados
+
+Classifica cada visita conforme o veículo visitado: **novo**, se tem até 2 anos, ou **seminovo**, se tem mais de 2 anos. A idade é a diferença entre o ano da visita e o ano do modelo. Usa uma CTE para calcular a idade e a classificação antes de contar.
+
+Arquivo: [`sql/classificacao_veiculos.sql`](sql/classificacao_veiculos.sql)
+
+![Veículos visitados: novos e seminovos](docs/grafico_classificacao_veiculos.png)
+
+### 3. Idade dos veículos visitados
+
+Detalha a idade dos veículos visitados em seis faixas (até 2 anos, de 2 a 4, de 4 a 6, de 6 a 8, de 8 a 10 e acima de 10 anos) e calcula a participação de cada uma sobre o total de visitas. Usa uma CTE com duas colunas calculadas: o rótulo da faixa e a ordem de exibição.
+
+Arquivo: [`sql/idade_veiculos_excel.sql`](sql/idade_veiculos_excel.sql)
+
+![Idade dos veículos visitados](docs/grafico_idade_veiculos.png)
+
+## Observações técnicas
+
+- **Idade do veículo:** é calculada em anos de calendário (ano da visita menos ano do modelo), e não pela data exata.
+- **Contagem de visitas:** as consultas 2 e 3 contam **visitas**, e não veículos diferentes. Um mesmo veículo visitado várias vezes entra várias vezes na contagem.
+- **Valores nulos:** na consulta 1, um lead sem renda cairia na faixa "20000+". Nas consultas 2 e 3, um produto sem ano de modelo cairia em "seminovo" e em "acima de 10 anos". Isso acontece porque o `ELSE` do `CASE` recebe os casos em que nenhuma condição é verdadeira.
+- **Limites das faixas:** o valor limite pertence à faixa seguinte (por exemplo, uma renda de exatamente 5000 entra em "5000-10000").
+- **Percentuais no Excel:** as colunas de percentual das consultas 1 e 3 são geradas como **texto com vírgula decimal** (por exemplo, `0,412`), para o Excel em português reconhecer o número ao colar o resultado. Sem isso, o Excel lê o ponto como separador de milhar e os gráficos saem zerados ou com valores gigantes. No Excel, basta aplicar o formato Porcentagem.
+
+## O que aprendi
+
+- Classificar dados em faixas com `CASE` e criar uma coluna auxiliar para controlar a ordem de exibição.
+- Organizar consultas em etapas com **CTEs**.
+- Calcular proporções com subconsultas.
+- Extrair partes de uma data com `extract`.
+- Preparar o resultado de uma consulta para virar gráfico no Excel.
+
+## Ferramentas
+
+PostgreSQL, pgAdmin e Excel.
+
+## Estrutura do repositório
+
+```
+├── README.md
+├── sql/
+│   ├── faixa_salarial.sql
+│   ├── classificacao_veiculos.sql
+│   └── idade_veiculos_excel.sql
+└── docs/
+    ├── grafico_faixa_salarial.png
+    ├── grafico_classificacao_veiculos.png
+    └── grafico_idade_veiculos.png
+```
+
+## Autor
+
+Luiz Armando dos Anjos | [GitHub](https://github.com/Luiz290182) | [LinkedIn](https://www.linkedin.com/in/luiz-armando-9692011b7/)
+
 Luiz Armando dos Anjos | [GitHub](https://github.com/Luiz290182) | [LinkedIn](https://www.linkedin.com/in/luiz-armando-9692011b7/)
